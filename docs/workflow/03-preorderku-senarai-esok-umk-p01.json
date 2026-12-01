@@ -1,0 +1,136 @@
+{
+  "name": "03 - PreOrderKu Senarai Esok UMK P01",
+  "nodes": [
+    {
+      "name": "Setiap Hari 9 Malam",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 21,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Tarikh Esok",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const todayMY = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });\nconst d = new Date(todayMY + 'T00:00:00Z');\nd.setUTCDate(d.getUTCDate() + 1);\nreturn [{ json: { tarikh: d.toISOString().slice(0, 10) } }];"
+      }
+    },
+    {
+      "name": "Get Orders Esok",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<DATA_TABLE_ORDERS_ID>"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "tarikh_pickup",
+              "condition": "eq",
+              "keyValue": "={{ $json.tarikh }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "slot_pickup",
+        "orderByDirection": "ASC"
+      }
+    },
+    {
+      "name": "Bina Senarai Penyediaan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const rows = $input.all().map((i) => i.json).filter((r) => r && r.id !== undefined && r.tarikh_pickup);\nconst orders = rows.filter((r) => String(r.status || '').toLowerCase() !== 'batal');\nconst tarikh = orders.length > 0 ? String(orders[0].tarikh_pickup) : String($('Tarikh Esok').first().json.tarikh);\nif (orders.length === 0) return [{ json: { ada: false, mesej: 'Tiada order untuk esok \\ud83c\\udf89' } }];\nconst totals = {};\nconst bySlot = {};\nfor (const o of orders) {\n  let items = [];\n  try { const p = JSON.parse(o.items_json || '[]'); if (Array.isArray(p)) items = p; } catch (e) { items = []; }\n  for (const it of items) {\n    const nama = String(it.nama || 'Item');\n    const perisa = String(it.perisa || '');\n    const key = nama + '|' + perisa;\n    const q = Number(it.kuantiti) || 0;\n    totals[key] = (totals[key] || 0) + q;\n  }\n  const slot = String(o.slot_pickup || '-');\n  if (!bySlot[slot]) bySlot[slot] = [];\n  bySlot[slot].push(o);\n}\nconst lines = [];\nlines.push('\\ud83e\\uddc1 Senarai Penyediaan ' + tarikh);\nlines.push('');\nlines.push('Jumlah keseluruhan:');\nfor (const key of Object.keys(totals).sort()) {\n  const parts = key.split('|');\n  const label = parts[1] ? parts[0] + ' (' + parts[1] + ')' : parts[0];\n  lines.push('\\u2022 ' + label + ' \\u00d7 ' + totals[key]);\n}\nconst slots = Object.keys(bySlot).sort();\nfor (const slot of slots) {\n  lines.push('');\n  lines.push('Slot ' + slot + ':');\n  for (const o of bySlot[slot]) {\n    const warn = String(o.status_bayaran || '').toLowerCase() === 'menunggu_resit' ? ' \\u26a0 resit belum diterima' : '';\n    lines.push('\\u2022 ' + String(o.no_order || '-') + ' \\u00b7 ' + String(o.nama || '-') + warn);\n  }\n}\nreturn [{ json: { ada: true, tarikh, mesej: lines.join('\\n'), bilangan: orders.length } }];"
+      }
+    },
+    {
+      "name": "Hantar Ke Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "",
+        "text": "={{ $json.mesej }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Setiap Hari 9 Malam": {
+      "main": [
+        [
+          {
+            "node": "Tarikh Esok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tarikh Esok": {
+      "main": [
+        [
+          {
+            "node": "Get Orders Esok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Orders Esok": {
+      "main": [
+        [
+          {
+            "node": "Bina Senarai Penyediaan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bina Senarai Penyediaan": {
+      "main": [
+        [
+          {
+            "node": "Hantar Ke Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kuala_Lumpur"
+  },
+  "active": false,
+  "_sanitised": "Eksport bersih: maklumat pengesahan, pengecam dalaman, pautan projek dan id jadual telah dibuang atau digantikan dengan pemegang tempat."
+}

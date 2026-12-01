@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="PreOrderKu — papan pemuka peniaga untuk mengurus pesanan pre-order." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#b4691f" />
+  <title>PreOrderKu — Papan Pemuka Peniaga</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🧁</span>
+        <div>
+          <h1 class="brand-name">Papan Pemuka</h1>
+          <p class="tagline">PreOrderKu · Urus pre-order tanpa pening.</p>
+        </div>
+      </div>
+      <a class="topbar-link" href="index.html">Halaman Pesanan</a>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding-top: 1rem; padding-bottom: 1rem;">
+
+    <!-- PIN admin -->
+    <section class="card" aria-labelledby="pin-heading">
+      <h2 class="card-title" id="pin-heading">Akses Peniaga</h2>
+      <p class="card-sub">Masukkan PIN admin. PIN hanya disimpan dalam sesi pelayar ini (sessionStorage).</p>
+
+      <div class="field" style="margin-top: 0.8rem;">
+        <label for="pin">PIN Admin</label>
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••" />
+      </div>
+
+      <div class="btn-row" style="margin-top: 0.8rem;">
+        <button type="button" class="btn btn-primary" id="pin-save">Simpan PIN</button>
+        <button type="button" class="btn btn-ghost" id="pin-clear">Lupakan PIN</button>
+        <button type="button" class="btn btn-secondary" id="reload-btn">Muat semula</button>
+      </div>
+
+      <p class="status" id="pin-status" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <!-- Penapis -->
+    <section class="card" aria-labelledby="filter-heading">
+      <h2 class="card-title" id="filter-heading">Pesanan</h2>
+      <p class="card-sub" id="filter-range">—</p>
+
+      <div class="filter-bar" id="filter-bar" role="tablist" aria-label="Penapis pesanan" style="margin-top: 0.8rem;">
+        <label class="chip"><input type="radio" name="filter" value="hari-ini" checked /><span>Hari ini</span></label>
+        <label class="chip"><input type="radio" name="filter" value="esok" /><span>Esok</span></label>
+        <label class="chip"><input type="radio" name="filter" value="7-hari" /><span>7 hari</span></label>
+        <label class="chip"><input type="radio" name="filter" value="belum-diambil" /><span>Semua belum diambil</span></label>
+      </div>
+
+      <p class="status" id="list-status" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <!-- Ringkasan item -->
+    <section class="card" id="summary-card" aria-labelledby="summary-heading" hidden>
+      <h2 class="card-title" id="summary-heading">Jumlah Item</h2>
+      <p class="card-sub">Anggaran daripada ringkasan pesanan dalam julat ini.</p>
+      <div class="summary-grid" id="summary-grid" style="margin-top: 0.7rem;"></div>
+    </section>
+
+    <!-- Senarai pesanan -->
+    <section class="card" aria-labelledby="orders-heading">
+      <h2 class="card-title" id="orders-heading">Senarai Pesanan</h2>
+
+      <div id="orders-loading" hidden aria-hidden="true">
+        <div class="skeleton" style="margin-top: 0.8rem;"></div>
+        <div class="skeleton" style="margin-top: 0.6rem;"></div>
+      </div>
+
+      <div class="empty" id="orders-empty" hidden>
+        <div class="empty-icon" aria-hidden="true">🍰</div>
+        <p>Tiada pesanan untuk julat ini.</p>
+      </div>
+
+      <div id="orders-list" style="margin-top: 0.8rem;"></div>
+    </section>
+
+    <p class="footer">
+      PreOrderKu · PIN dihantar sebagai header <code>X-Admin-Pin</code> (diabaikan dalam ujian setempat).
+    </p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="dashboard.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="PreOrderKu — urus pre-order kuih dan kek tanpa pening." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#b4691f" />
+  <title>PreOrderKu — Urus pre-order tanpa pening</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="sr-only" href="#order-form">Lompat ke borang pesanan</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🧁</span>
+        <div>
+          <h1 class="brand-name">PreOrderKu</h1>
+          <p class="tagline">Urus pre-order tanpa pening.</p>
+        </div>
+      </div>
+      <a class="topbar-link" href="dashboard.html">Papan Pemuka</a>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding-top: 1rem; padding-bottom: 1rem;">
+
+    <!-- ======================= BORANG PESANAN ======================= -->
+    <div id="page-order">
+
+      <!-- Ralat memuatkan menu -->
+      <section class="card" id="menu-error" hidden>
+        <h2 class="card-title">Menu tidak dapat dimuatkan</h2>
+        <p class="card-sub" id="menu-error-text">Sila semak sambungan anda.</p>
+        <div class="btn-row" style="margin-top: 0.9rem;">
+          <button type="button" class="btn btn-primary" id="menu-retry">Cuba lagi</button>
+        </div>
+      </section>
+
+      <form id="order-form" novalidate>
+
+        <!-- Senarai menu -->
+        <section class="card" aria-labelledby="menu-heading">
+          <h2 class="card-title" id="menu-heading">Pilih Menu</h2>
+          <p class="card-sub">Pilih perisa dan kuantiti, kemudian tekan “Tambah item”.</p>
+
+          <div id="menu-loading" class="menu-list" style="margin-top: 0.9rem;" aria-hidden="true">
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+          </div>
+
+          <div id="menu-list" class="menu-list" style="margin-top: 0.9rem;"></div>
+        </section>
+
+        <!-- Bakul -->
+        <section class="card" aria-labelledby="cart-heading">
+          <h2 class="card-title" id="cart-heading">Bakul anda</h2>
+          <p class="card-sub" id="cart-empty">Belum ada item dipilih.</p>
+          <div class="menu-list" id="cart-list" style="margin-top: 0.7rem;"></div>
+        </section>
+
+        <!-- Butiran pesanan -->
+        <section class="card" aria-labelledby="detail-heading">
+          <h2 class="card-title" id="detail-heading">Butiran Pesanan</h2>
+
+          <div class="field">
+            <label for="nama">Nama penuh</label>
+            <input id="nama" name="nama" type="text" autocomplete="name" maxlength="120" placeholder="Contoh: Nur Aisyah" required />
+            <p class="field-error" id="nama-error" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="telefon">Nombor telefon</label>
+            <input id="telefon" name="telefon" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Contoh: 01X-XXXXXXX" required />
+            <p class="field-hint">Untuk dihubungi oleh peniaga berkenaan pesanan ini.</p>
+            <p class="field-error" id="telefon-error" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="tarikh">Tarikh pickup</label>
+            <input id="tarikh" name="tarikh_pickup" type="date" required />
+            <p class="field-hint" id="tarikh-hint">Pilih tarikh pengambilan.</p>
+            <p class="field-error" id="tarikh-error" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="slot-label">Slot pickup</span>
+            <div class="chip-group" id="slot-group" role="radiogroup" aria-labelledby="slot-label"></div>
+            <p class="field-error" id="slot-error" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="bayaran-label">Jenis bayaran</span>
+            <div class="chip-group" id="jenis-group" role="radiogroup" aria-labelledby="bayaran-label">
+              <label class="chip">
+                <input type="radio" name="jenis_bayaran" value="deposit" checked />
+                <span>Deposit</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="jenis_bayaran" value="penuh" />
+                <span>Bayar penuh</span>
+              </label>
+            </div>
+            <p class="field-hint" id="deposit-note"></p>
+            <p class="field-error" id="jenis-error" role="alert" hidden></p>
+          </div>
+
+          <!-- Ringkasan harga -->
+          <div class="totals" style="margin-top: 1rem;" aria-live="polite">
+            <div class="totals-row is-total"><span>Jumlah</span><strong id="total-jumlah">RM0.00</strong></div>
+            <div class="totals-row"><span>Deposit perlu bayar</span><strong id="total-deposit">RM0.00</strong></div>
+            <div class="totals-row"><span>Baki semasa pickup</span><strong id="total-baki">RM0.00</strong></div>
+          </div>
+
+          <div class="field">
+            <label for="catatan">Catatan (pilihan)</label>
+            <textarea id="catatan" name="catatan" maxlength="300" rows="3" placeholder="Contoh: tulis “Selamat Hari Jadi” pada kotak"></textarea>
+            <p class="field-hint"><span id="catatan-count">0</span> / 300 aksara</p>
+            <p class="field-error" id="catatan-error" role="alert" hidden></p>
+          </div>
+
+          <!-- Maklumat bank -->
+          <div class="totals" id="bank-box" style="margin-top: 1rem;">
+            <div class="section-title" style="font-size: 0.8rem;">Maklumat bayaran</div>
+            <p id="bank-info" style="font-size: 0.92rem;">—</p>
+            <p class="field-hint">Sila buat bayaran dan simpan resit. Resit dihantar melalui WhatsApp selepas pesanan dibuat.</p>
+          </div>
+
+          <!-- PDPA -->
+          <div class="field">
+            <label class="check">
+              <input type="checkbox" id="pdpa" />
+              <span>Saya bersetuju data peribadi saya digunakan untuk memproses pesanan ini (PDPA).</span>
+            </label>
+            <p class="field-error" id="pdpa-error" role="alert" hidden></p>
+          </div>
+
+          <!-- Honeypot -->
+          <div class="hp" aria-hidden="true">
+            <label for="website">Website</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="btn-row" style="margin-top: 1.1rem;">
+            <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
+              <span class="btn-label">Hantar Pesanan</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <p class="status" id="form-status" role="status" aria-live="polite" hidden></p>
+        </section>
+      </form>
+    </div>
+
+    <!-- ======================= SKRIN PENGESAHAN ======================= -->
+    <section class="card confirm" id="page-confirm" hidden aria-labelledby="confirm-heading">
+      <div class="confirm-icon" aria-hidden="true">🎉</div>
+      <h2 class="confirm-title" id="confirm-heading">Pesanan diterima!</h2>
+      <p class="card-sub">Simpan nombor pesanan ini.</p>
+
+      <div class="no-order" id="no_order">PO-0000</div>
+
+      <dl class="confirm-list">
+        <div><dt>Nama</dt><dd id="confirm-nama">—</dd></div>
+        <div><dt>Ringkasan</dt><dd id="confirm-ringkasan">—</dd></div>
+        <div><dt>Jumlah</dt><dd id="confirm-jumlah">—</dd></div>
+        <div><dt>Deposit</dt><dd id="confirm-deposit">—</dd></div>
+        <div><dt>Baki</dt><dd id="confirm-baki">—</dd></div>
+        <div><dt>Pickup</dt><dd id="confirm-pickup">—</dd></div>
+        <div><dt>Slot</dt><dd id="confirm-slot">—</dd></div>
+      </dl>
+
+      <p class="screenshot-note">📸 Sila screenshot skrin ini.</p>
+
+      <div class="btn-row" style="margin-top: 1rem;">
+        <a class="btn btn-primary btn-block" id="wa-link" href="#" target="_blank" rel="noopener">
+          Hantar resit di WhatsApp
+        </a>
+      </div>
+      <p class="note-small">
+        Selepas menekan butang di atas, <strong>lampirkan gambar resit</strong> anda dalam WhatsApp.
+      </p>
+
+      <div class="btn-row" style="margin-top: 1rem;">
+        <button type="button" class="btn btn-ghost btn-block" id="btn-order-again">Buat pesanan baharu</button>
+      </div>
+    </section>
+
+    <p class="footer">
+      PreOrderKu · <a href="dashboard.html">Papan pemuka peniaga</a> ·
+      <span id="footer-note">Data peribadi anda hanya digunakan untuk pesanan ini.</span>
+    </p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="order.js" defer></script>
+</body>
+</html>

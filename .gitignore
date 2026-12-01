@@ -1,0 +1,36 @@
+# ---- Rahsia & konfigurasi persekitaran ----
+.env
+.env.*
+!.env.example
+config.js
+
+# ---- Alatan & artifak ----
+node_modules/
+.vercel/
+dist/
+build/
+coverage/
+
+# ---- Fail coretan / sementara ----
+scratch/
+tmp/
+*.log
+*.tmp
+*.bak
+*.orig
+debug-*.js
+test-*.local.*
+
+# ---- Sistem pengendalian & editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# ---- Data pelanggan (jangan sekali-kali di-commit) ----
+data/
+exports/
+*.csv
+*.sqlite
+*.db
